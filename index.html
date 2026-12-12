@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Above the Clouds</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="view"></canvas>
+
+  <div id="loading">
+    <div class="brand">ABOVE THE CLOUDS</div>
+    <div class="loading-text" id="loadText">Forming clouds…</div>
+  </div>
+
+  <div id="intro" class="hidden">
+    <div class="brand big">ABOVE THE CLOUDS</div>
+    <div class="tagline">An endless sky. No destination. Just flight.</div>
+    <button id="startBtn" class="start">Click to begin flying</button>
+    <div class="keys">
+      <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fly</div>
+      <div><kbd>Mouse</kbd> look</div>
+      <div><kbd>Space</kbd> rise · <kbd>Shift</kbd> descend</div>
+      <div><kbd>E</kbd> boost · <kbd>Q</kbd> gentle · <kbd>Wheel</kbd> cruise speed</div>
+      <div><kbd>R</kbd> level out · <kbd>F</kbd> free look · <kbd>V</kbd> view mode</div>
+      <div><kbd>C</kbd> cinematic · <kbd>P</kbd> photo · <kbd>G</kbd> galaxy night</div>
+      <div><kbd>1</kbd>–<kbd>9</kbd> weather · <kbd>H</kbd> hide UI · <kbd>Tab</kbd> settings</div>
+    </div>
+  </div>
+
+  <div id="hud" class="ui-fade hidden">
+    <div class="hud-time"><span id="hTime">--:--</span><span class="dot">·</span><span id="hPhase"></span></div>
+    <div class="hud-weather" id="hWeather"></div>
+    <div class="hud-row">
+      <span id="hSpeed">0</span><small>km/h</small>
+      <span class="sep"></span>
+      <span id="hAlt">0</span><small>m</small>
+    </div>
+    <div class="hud-dur" id="hDur">00:00:00</div>
+  </div>
+
+  <div id="topbar" class="ui-fade hidden">
+    <button class="mode" data-mode="autosky" title="Auto Sky (T)">Auto Sky</button>
+    <button class="mode" data-mode="freeflight" title="Free Flight (L)">Free Flight</button>
+    <button class="mode" data-mode="galaxy" title="Galaxy Night (G)">Galaxy Night</button>
+    <button class="mode" data-mode="cinematic" title="Cinematic Mode (C)">Cinematic</button>
+    <button class="mode" data-mode="photo" title="Photo Mode (P)">Photo</button>
+    <button class="icon" id="settingsBtn" title="Settings (Tab)">&#9881;</button>
+  </div>
+
+  <div id="toast"></div>
+  <div id="centerHint" class="hidden"></div>
+
+  <aside id="settings" class="panel hidden">
+    <div class="panel-head"><span>Settings</span><button class="close" data-close="settings">&times;</button></div>
+    <div class="panel-body">
+      <section>
+        <h3>Sky</h3>
+        <label class="row">Time of day <output id="oTime">--:--</output></label>
+        <input type="range" id="sTime" min="0" max="24" step="0.05">
+        <div class="chips" id="timeChips">
+          <button data-time="5.55">Dawn</button><button data-time="8.5">Morning</button><button data-time="12.5">Midday</button>
+          <button data-time="17.3">Golden Hour</button><button data-time="18.2">Sunset</button><button data-time="18.75">Twilight</button>
+          <button data-time="23.6">Night</button>
+        </div>
+        <label class="row toggle"><span>Automatic day-night cycle</span><input type="checkbox" id="sAutoTime"></label>
+        <label class="row">Day length
+          <select id="sDayLength"><option value="12">12 min</option><option value="24">24 min</option><option value="48">48 min</option><option value="96">96 min</option></select>
+        </label>
+      </section>
+      <section>
+        <h3>Weather <output id="oWeather"></output></h3>
+        <div class="chips" id="weatherChips"></div>
+        <label class="row toggle"><span>Automatic weather</span><input type="checkbox" id="sAutoWeather"></label>
+        <label class="row toggle"><span>Atmospheric events</span><input type="checkbox" id="sEvents"></label>
+      </section>
+      <section>
+        <h3>Flight</h3>
+        <label class="row">Flight speed <output id="oSpeed"></output></label>
+        <input type="range" id="sSpeed" min="0.25" max="3" step="0.05">
+        <label class="row">Mouse sensitivity <output id="oSens"></output></label>
+        <input type="range" id="sSens" min="0.2" max="3" step="0.05">
+        <label class="row toggle"><span>Invert vertical look</span><input type="checkbox" id="sInvert"></label>
+      </section>
+      <section>
+        <h3>Camera</h3>
+        <label class="row">View mode
+          <select id="sView"><option value="immersive">Immersive first person</option><option value="cinematic">Cinematic camera</option><option value="free">Free look</option></select>
+        </label>
+        <label class="row">Field of view <output id="oFov"></output></label>
+        <input type="range" id="sFov" min="50" max="100" step="1">
+        <label class="row">Floating &amp; banking <output id="oMotion"></output></label>
+        <input type="range" id="sMotion" min="0" max="2" step="0.05">
+      </section>
+      <section>
+        <h3>Graphics <output id="oFps"></output></h3>
+        <div class="chips" id="qualityChips">
+          <button data-q="low">Low</button><button data-q="high">High</button><button data-q="ultra">Ultra</button>
+        </div>
+        <label class="row toggle"><span>Adaptive resolution</span><input type="checkbox" id="sAdaptive"></label>
+      </section>
+      <section>
+        <h3>Audio</h3>
+        <label class="row">Music <output id="oMusic"></output></label>
+        <input type="range" id="sMusic" min="0" max="1" step="0.01">
+        <label class="row">Ambient sound <output id="oAmb"></output></label>
+        <input type="range" id="sAmb" min="0" max="1" step="0.01">
+      </section>
+      <section class="help">
+        <h3>Controls</h3>
+        <p><kbd>W A S D</kbd> fly · <kbd>Mouse</kbd> look (or drag) · <kbd>Space</kbd>/<kbd>Shift</kbd> rise/descend</p>
+        <p><kbd>E</kbd> boost · <kbd>Q</kbd> gentle · <kbd>Wheel</kbd> cruise speed · <kbd>R</kbd> level out</p>
+        <p><kbd>F</kbd> free look · <kbd>V</kbd> view mode · <kbd>C</kbd> cinematic · <kbd>P</kbd> photo</p>
+        <p><kbd>G</kbd> galaxy night · <kbd>T</kbd> auto sky · <kbd>L</kbd> free flight · <kbd>1-9</kbd> weather · <kbd>H</kbd> hide UI</p>
+      </section>
+    </div>
+  </aside>
+
+  <div id="photoPanel" class="panel compact hidden">
+    <div class="panel-head"><span>Photo Mode</span><button class="close" id="photoExit">&times;</button></div>
+    <div class="panel-body">
+      <label class="row">Field of view <output id="oPFov"></output></label>
+      <input type="range" id="pFov" min="15" max="110" step="1">
+      <label class="row">Exposure <output id="oPExp"></output></label>
+      <input type="range" id="pExp" min="0.25" max="3" step="0.01">
+      <label class="row">Roll <output id="oPRoll"></output></label>
+      <input type="range" id="pRoll" min="-45" max="45" step="0.5">
+      <button class="wide" id="pCapture">Capture screenshot (Enter)</button>
+      <button class="wide ghost" id="pHide">Hide panel (H)</button>
+      <p class="small">Mouse: aim (click the view first) · WASD / Space / Shift: move · Wheel: zoom · P or Esc: back to flight</p>
+    </div>
+  </div>
+
+  <div id="error" class="hidden"></div>
+
+  <script src="js/core/namespace.js"></script>
+  <script src="js/core/GLContext.js"></script>
+  <script src="js/world/NoiseTextures.js"></script>
+  <script src="js/world/CloudShaders.js"></script>
+  <script src="js/world/CloudMap.js"></script>
+  <script src="js/sky/SkyShaders.js"></script>
+  <script src="js/render/PostShaders.js"></script>
+  <script src="js/weather/RainSystem.js"></script>
+  <script src="js/weather/SnowSystem.js"></script>
+  <script src="js/render/Renderer.js"></script>
+  <script src="js/sky/DayNightSystem.js"></script>
+  <script src="js/sky/StarField.js"></script>
+  <script src="js/sky/GalaxySystem.js"></script>
+  <script src="js/sky/AuroraSystem.js"></script>
+  <script src="js/sky/SkyAtmosphere.js"></script>
+  <script src="js/weather/WeatherEngine.js"></script>
+  <script src="js/weather/StormSystem.js"></script>
+  <script src="js/world/InfiniteWorld.js"></script>
+  <script src="js/world/CloudGenerator.js"></script>
+  <script src="js/events/EnvironmentalEvents.js"></script>
+  <script src="js/flight/FlightController.js"></script>
+  <script src="js/flight/FlightPhysics.js"></script>
+  <script src="js/flight/FirstPersonCamera.js"></script>
+  <script src="js/audio/AudioManager.js"></script>
+  <script src="js/ui/SettingsManager.js"></script>
+  <script src="js/ui/PhotoMode.js"></script>
+  <script src="js/ui/GameUI.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
